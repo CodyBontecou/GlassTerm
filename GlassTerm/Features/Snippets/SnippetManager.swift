@@ -106,8 +106,9 @@ final class SnippetManager {
         guard let context = modelContext else { return }
 
         // Validate trigger doesn't already exist
+        let lowercasedTrigger = trigger.lowercased()
         let existingDescriptor = FetchDescriptor<Snippet>(
-            predicate: #Predicate { $0.trigger == trigger.lowercased() }
+            predicate: #Predicate { $0.trigger == lowercasedTrigger }
         )
         let existing = try context.fetch(existingDescriptor)
 

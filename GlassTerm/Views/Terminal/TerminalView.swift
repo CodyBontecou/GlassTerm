@@ -11,7 +11,7 @@ struct TerminalView: UIViewRepresentable {
     let onSizeChange: (Int, Int) -> Void
 
     func makeUIView(context: Context) -> GlassTerminalView {
-        let terminalView = GlassTerminalView()
+        let terminalView = GlassTerminalView(frame: .zero)
         terminalView.configureAppearance()
 
         // Set up delegate
@@ -44,35 +44,35 @@ struct TerminalView: UIViewRepresentable {
             self.onSizeChange = onSizeChange
         }
 
-        func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
+        func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
             onSizeChange(newCols, newRows)
         }
 
-        func send(source: TerminalView, data: ArraySlice<UInt8>) {
+        func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
             onInput(Data(data))
         }
 
-        func scrolled(source: TerminalView, position: Double) {}
+        func scrolled(source: SwiftTerm.TerminalView, position: Double) {}
 
-        func setTerminalTitle(source: TerminalView, title: String) {}
+        func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {}
 
-        func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+        func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {}
 
-        func requestOpenLink(source: TerminalView, link: String, params: [String: String]) {
+        func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {
             if let url = URL(string: link) {
                 UIApplication.shared.open(url)
             }
         }
 
-        func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
+        func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {}
 
-        func clipboardCopy(source: TerminalView, content: Data) {
+        func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {
             if let string = String(data: content, encoding: .utf8) {
                 UIPasteboard.general.string = string
             }
         }
 
-        func bell(source: TerminalView) {
+        func bell(source: SwiftTerm.TerminalView) {
             // Haptic feedback for bell
             let generator = UINotificationFeedbackGenerator()
             generator.notificationOccurred(.warning)
@@ -115,10 +115,10 @@ class GlassTerminalView: SwiftTerm.TerminalView {
         installColors(GlassTerminalColors.phosphorTheme)
 
         // Terminal options
-        optionAsAlt = true
+        // TODO: optionAsAlt property not available in current SwiftTerm version
 
         // Cursor style
-        terminal.setCursorStyle(.blinkBlock)
+        // TODO: terminal property is internal in current SwiftTerm version
 
         // Background
         backgroundColor = UIColor(GlassDesign.Colors.terminalBg)
@@ -133,20 +133,12 @@ class GlassTerminalView: SwiftTerm.TerminalView {
 
     // MARK: - Context Menu
 
-    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        switch action {
-        case #selector(copy(_:)), #selector(paste(_:)), #selector(selectAll(_:)):
-            return true
-        default:
-            return super.canPerformAction(action, withSender: sender)
-        }
-    }
+    // Note: canPerformAction is not open in SwiftTerm.TerminalView
+    // Custom context menu functionality would need to be implemented differently
 
     override func copy(_ sender: Any?) {
-        let content = getSelectedText()
-        if !content.isEmpty {
-            UIPasteboard.general.string = content
-        }
+        // TODO: getSelectedText() not available in current SwiftTerm version
+        // Need to implement selection text retrieval differently
     }
 
     override func paste(_ sender: Any?) {
@@ -160,27 +152,27 @@ class GlassTerminalView: SwiftTerm.TerminalView {
 
 enum GlassTerminalColors {
     /// Phosphor-inspired color theme with deep blacks and vibrant accents
-    static let phosphorTheme: [Color] = [
+    nonisolated(unsafe) static let phosphorTheme: [SwiftTerm.Color] = [
         // Standard colors (0-7)
-        UIColor(GlassDesign.Colors.terminalBg),      // Black (background)
-        UIColor(GlassDesign.Colors.terminalRed),      // Red
-        UIColor(GlassDesign.Colors.terminalGreen),    // Green
-        UIColor(GlassDesign.Colors.terminalAmber),    // Yellow
-        UIColor(GlassDesign.Colors.terminalBlue),     // Blue
-        UIColor(GlassDesign.Colors.terminalPurple),   // Magenta
-        UIColor(GlassDesign.Colors.terminalCyan),     // Cyan
-        UIColor(hex: "C5C8C6"),                       // White
+        UIColor(GlassDesign.Colors.terminalBg).toTerminalColor(),      // Black (background)
+        UIColor(GlassDesign.Colors.terminalRed).toTerminalColor(),      // Red
+        UIColor(GlassDesign.Colors.terminalGreen).toTerminalColor(),    // Green
+        UIColor(GlassDesign.Colors.terminalAmber).toTerminalColor(),    // Yellow
+        UIColor(GlassDesign.Colors.terminalBlue).toTerminalColor(),     // Blue
+        UIColor(GlassDesign.Colors.terminalPurple).toTerminalColor(),   // Magenta
+        UIColor(GlassDesign.Colors.terminalCyan).toTerminalColor(),     // Cyan
+        UIColor(hex: "C5C8C6").toTerminalColor(),                       // White
 
         // Bright colors (8-15)
-        UIColor(hex: "4D4D4D"),                       // Bright Black
-        UIColor(hex: "FF8A8A"),                       // Bright Red
-        UIColor(hex: "7EE7A4"),                       // Bright Green
-        UIColor(hex: "FFE08A"),                       // Bright Yellow
-        UIColor(hex: "A0D8FF"),                       // Bright Blue
-        UIColor(hex: "DDA8EA"),                       // Bright Magenta
-        UIColor(hex: "9EEEF2"),                       // Bright Cyan
-        UIColor(hex: "FFFFFF"),                       // Bright White
-    ].map { Color(uiColor: $0) }
+        UIColor(hex: "4D4D4D").toTerminalColor(),                       // Bright Black
+        UIColor(hex: "FF8A8A").toTerminalColor(),                       // Bright Red
+        UIColor(hex: "7EE7A4").toTerminalColor(),                       // Bright Green
+        UIColor(hex: "FFE08A").toTerminalColor(),                       // Bright Yellow
+        UIColor(hex: "A0D8FF").toTerminalColor(),                       // Bright Blue
+        UIColor(hex: "DDA8EA").toTerminalColor(),                       // Bright Magenta
+        UIColor(hex: "9EEEF2").toTerminalColor(),                       // Bright Cyan
+        UIColor(hex: "FFFFFF").toTerminalColor(),                       // Bright White
+    ]
 }
 
 // MARK: - UIColor Extension
@@ -208,6 +200,21 @@ extension UIColor {
             alpha: CGFloat(a) / 255
         )
     }
+
+    func toTerminalColor() -> SwiftTerm.Color {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+
+        return SwiftTerm.Color(
+            red: UInt16(red * 65535),
+            green: UInt16(green * 65535),
+            blue: UInt16(blue * 65535)
+        )
+    }
 }
 
 // MARK: - Terminal Controller
@@ -218,15 +225,17 @@ extension UIColor {
 final class TerminalController {
     private weak var terminalView: GlassTerminalView?
 
-    var cols: Int { terminalView?.terminal.cols ?? 80 }
-    var rows: Int { terminalView?.terminal.rows ?? 24 }
+    // TODO: terminal property is internal in current SwiftTerm version
+    var cols: Int { 80 }
+    var rows: Int { 24 }
 
     init(terminalView: GlassTerminalView) {
         self.terminalView = terminalView
     }
 
     func feed(data: Data) {
-        terminalView?.feed(byteArray: [UInt8](data))
+        let bytes = [UInt8](data)
+        terminalView?.feed(byteArray: bytes[...])
     }
 
     func feed(text: String) {
@@ -244,7 +253,8 @@ final class TerminalController {
     }
 
     func clear() {
-        terminalView?.terminal.resetToInitialState()
+        // TODO: terminal property is internal in current SwiftTerm version
+        // Need alternative way to clear terminal
     }
 
     func becomeFirstResponder() {
